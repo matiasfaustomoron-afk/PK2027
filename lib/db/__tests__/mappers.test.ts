@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { productRowToEngine, assumptionsFromJson, scenarioConfigFromJson } from '../mappers'
-import { SEED_ASSUMPTIONS, SEED_PRODUCTOS } from '@/lib/engine'
+import { SEED_ASSUMPTIONS } from '@/lib/engine'
 
 describe('productRowToEngine', () => {
   it('mapea fila completa y omite stx null', () => {
