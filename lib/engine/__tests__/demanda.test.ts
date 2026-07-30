@@ -12,9 +12,10 @@ describe('calcularOcupacion PPK1', () => {
     const o = calcularOcupacion(demanda, 'PPK1', P, A, true)
     expect(o.horasDemanda).toBeCloseTo(420, 6)
     expect(o.turnosExactos).toBeCloseTo(420 / 709.5, 6)   // ≈0.592
-    expect(o.turnos).toBe(1)                              // 0.592 → 1.0 (paso 0.5: 0.592→1? NO: 0.592→1.0 es paso 0.5*2; ceil(0.592/0.5)*0.5 = 1.0) ✔
+    expect(o.turnos).toBe(1)                              // 0.592 redondeado al alza al paso 0.5
     expect(o.horasCapacidad).toBeCloseTo(709.5, 6)
     expect(o.horasGap).toBeCloseTo(289.5, 6)
+    expect(o.ocupacionPct).toBeCloseTo(420 / 709.5, 6)
     expect(o.maplesRelleno!.unidadesMes).toBeCloseTo(289.5 / 0.00252, 3)
   })
   it('sin relleno: gap queda pero maples null', () => {

@@ -1,17 +1,18 @@
 import type { Assumptions, LineaDemanda, Maquina, Producto, ScenarioConfig } from './types'
 import { calcularCuota, type CuotaResult, type TurnosPorMaquina } from './cuota'
-import { calcularOcupacion, redondearTurnos, type OcupacionMaquina } from './demanda'
+import { calcularOcupacion, type OcupacionMaquina } from './demanda'
 
 export interface MargenLinea {
   productoId: string; nombre: string; maquina: Maquina; cantidadAnual: number
   horasMes: number; ctUSD: number; precioUSD: number; fleteUSD: number
-  margenUnitUSD: number; margenAnualUSD: number; esRelleno: boolean
+  margenUnitUSD: number; margenAnualUSD: number; margenMensualUSD: number; esRelleno: boolean
 }
 export interface ResultadoEscenario {
   cuota: CuotaResult
   ocupacion: Partial<Record<Maquina, OcupacionMaquina>>
   lineas: MargenLinea[]
   margenTotalAnualUSD: number
+  margenTotalMensualUSD: number
   alertas: string[]
 }
 
@@ -42,6 +43,7 @@ export function calcularEscenario(cfg: ScenarioConfig, a: Assumptions, productos
       const stxMaple = maple?.stx[m]
       ocupacion[m] = {
         ...o, turnos, horasCapacidad: cap, horasGap: Math.max(gap, 0),
+        ocupacionPct: cap === 0 ? 0 : o.horasDemanda / cap,
         maplesRelleno: cfg.rellenoMaples && gap > 1e-9 && maple && stxMaple != null
           ? { horas: gap, unidadesMes: gap / stxMaple } : null,
       }
@@ -60,10 +62,11 @@ export function calcularEscenario(cfg: ScenarioConfig, a: Assumptions, productos
     const ctUSD = stx * cuota.cuotaUSD
     const precioUSD = p.precioARS / a.tc
     const margenUnitUSD = precioUSD - ctUSD - p.fleteUSD
+    const margenAnualUSD = margenUnitUSD * l.cantidadAnual
     lineas.push({
       productoId: p.id, nombre: p.nombre, maquina: l.maquina, cantidadAnual: l.cantidadAnual,
       horasMes: (l.cantidadAnual / 12) * stx, ctUSD, precioUSD, fleteUSD: p.fleteUSD,
-      margenUnitUSD, margenAnualUSD: margenUnitUSD * l.cantidadAnual, esRelleno: false,
+      margenUnitUSD, margenAnualUSD, margenMensualUSD: margenAnualUSD / 12, esRelleno: false,
     })
   }
   const maple = productos.find(p => p.esMaple)
@@ -74,17 +77,20 @@ export function calcularEscenario(cfg: ScenarioConfig, a: Assumptions, productos
     const ctUSD = stx * cuota.cuotaUSD
     const precioUSD = maple.precioARS / a.tc
     const margenUnitUSD = precioUSD - ctUSD - maple.fleteUSD
+    const margenAnualUSD = margenUnitUSD * rel.unidadesMes * 12
     lineas.push({
       productoId: maple.id, nombre: `${maple.nombre} (relleno ${m})`, maquina: m,
       cantidadAnual: rel.unidadesMes * 12, horasMes: rel.horas, ctUSD, precioUSD,
-      fleteUSD: maple.fleteUSD, margenUnitUSD, margenAnualUSD: margenUnitUSD * rel.unidadesMes * 12,
+      fleteUSD: maple.fleteUSD, margenUnitUSD, margenAnualUSD, margenMensualUSD: margenAnualUSD / 12,
       esRelleno: true,
     })
   }
   if (lineas.some(l => l.esRelleno && l.margenAnualUSD < 0)) alertas.push('Maples con margen negativo')
+  const margenTotalAnualUSD = lineas.reduce((s, l) => s + l.margenAnualUSD, 0)
   return {
     cuota, ocupacion, lineas,
-    margenTotalAnualUSD: lineas.reduce((s, l) => s + l.margenAnualUSD, 0),
+    margenTotalAnualUSD,
+    margenTotalMensualUSD: margenTotalAnualUSD / 12,
     alertas,
   }
 }

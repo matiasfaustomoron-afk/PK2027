@@ -5,7 +5,7 @@ export function redondearTurnos(turnosExactos: number): number {
 }
 export interface OcupacionMaquina {
   horasDemanda: number; turnosExactos: number; turnos: number
-  horasCapacidad: number; horasGap: number
+  horasCapacidad: number; horasGap: number; ocupacionPct: number
   maplesRelleno: { unidadesMes: number; horas: number } | null
 }
 export function calcularOcupacion(
@@ -26,11 +26,12 @@ export function calcularOcupacion(
   const turnos = redondearTurnos(turnosExactos)
   const horasCapacidad = turnos * capTurno
   const horasGap = horasCapacidad - horasDemanda
+  const ocupacionPct = horasCapacidad === 0 ? 0 : horasDemanda / horasCapacidad
   let maplesRelleno: OcupacionMaquina['maplesRelleno'] = null
   if (rellenoMaples && horasGap > 1e-9) {
     const maple = productos.find(p => p.esMaple)
     const stxMaple = maple?.stx[maquina]
     if (maple && stxMaple != null) maplesRelleno = { horas: horasGap, unidadesMes: horasGap / stxMaple }
   }
-  return { horasDemanda, turnosExactos, turnos, horasCapacidad, horasGap, maplesRelleno }
+  return { horasDemanda, turnosExactos, turnos, horasCapacidad, horasGap, ocupacionPct, maplesRelleno }
 }
