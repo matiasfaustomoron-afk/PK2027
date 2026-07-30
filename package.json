@@ -9,7 +9,9 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:db": "tsx scripts/check-db.ts"
+    "check:db": "tsx scripts/check-db.ts",
+    "seed": "tsx prisma/seed.ts",
+    "check:seed": "tsx scripts/check-seed.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",
