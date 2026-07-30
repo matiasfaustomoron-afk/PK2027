@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  VIEWER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(VIEWER)
+  createdAt    DateTime @default(now())
+}
+
+model AssumptionSet {
+  id        String     @id @default(cuid())
+  nombre    String
+  data      Json
+  activo    Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  scenarios Scenario[]
+}
+
+model Product {
+  id        String  @id
+  nombre    String
+  stxPPK1   Float?
+  stxPPK2   Float?
+  precioARS Float
+  fleteUSD  Float
+  esMaple   Boolean @default(false)
+}
+
+model Scenario {
+  id              String        @id @default(cuid())
+  nombre          String
+  descripcion     String        @default("")
+  orden           Int           @default(0)
+  config          Json
+  assumptionSet   AssumptionSet @relation(fields: [assumptionSetId], references: [id])
+  assumptionSetId String
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
