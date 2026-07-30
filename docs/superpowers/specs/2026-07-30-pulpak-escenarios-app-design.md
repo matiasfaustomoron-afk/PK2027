@@ -11,7 +11,7 @@ Herramienta web (simulador editable + vista de presentación para gerencia) que 
 
 - Next.js (App Router) + TypeScript, deploy en Vercel.
 - Postgres en Neon (free tier) + Prisma.
-- Auth.js (credenciales email+password; roles `admin` y `viewer`; seed: Matías admin).
+- Auth con sesión propia: credenciales email+password (hash bcryptjs) y cookie HttpOnly firmada con `jose`; roles `admin` y `viewer`; seed: Matías admin. (Cambio sobre el diseño original "Auth.js": Next 16 canary + next-auth beta es combinación frágil; misma UX y seguridad equivalente para tool interno.)
 - Tailwind + shadcn/ui; gráficos Recharts; import de Excel con SheetJS **client-side** (el archivo no se sube al servidor).
 - Idioma de la UI: español rioplatense. Moneda: ARS y USD (TC editable).
 
