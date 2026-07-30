@@ -456,10 +456,15 @@ describe('calcularEscenario', () => {
     expect(l43.margenAnualUSD).toBeCloseTo((l43.precioUSD - l43.ctUSD - 0.04) * 400000, 3)
     expect(r.margenTotalAnualUSD).toBeCloseTo(r.lineas.reduce((s, l) => s + l.margenAnualUSD, 0), 3)
   })
-  it('demanda en máquina inactiva → alerta y línea excluida', () => {
-    const cfg = { ...base, demanda: [{ productoId: '43', cantidadAnual: 400000, maquina: 'PPK2' as const }] }
-    const r = calcularEscenario({ ...cfg, maquinas: { ...cfg.maquinas, PPK1: { ...cfg.maquinas.PPK1 } } }, A, P)
+  it('demanda en máquina inactiva → alerta y línea excluida (el resto sigue calculando)', () => {
+    const cfg = { ...base, demanda: [
+      { productoId: '43', cantidadAnual: 400000, maquina: 'PPK1' as const },
+      { productoId: '32', cantidadAnual: 100000, maquina: 'PPK2' as const },
+    ] }
+    const r = calcularEscenario(cfg, A, P)
     expect(r.alertas.some(x => x.includes('inactiva'))).toBe(true)
+    expect(r.lineas.some(l => l.productoId === '32')).toBe(false)
+    expect(r.ocupacion.PPK1!.turnos).toBe(1)
   })
   it('turnosFijos replica escenario 1 del Excel', () => {
     const cfg: ScenarioConfig = {
