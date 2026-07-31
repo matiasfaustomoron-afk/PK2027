@@ -22,7 +22,19 @@ async function main() {
     const delta = Math.abs(r.cuota.cuotaUSD - esperados[i])
     if (delta > 0.01) throw new Error(`Esc ${i + 1}: cuota ${r.cuota.cuotaUSD.toFixed(2)} != ${esperados[i]}`)
   }
-  console.log('CHECK SEED OK: 9 productos, 13 escenarios, cuotas USD idénticas al Excel, admin presente')
+
+  // Órdenes 14/15: par de la decisión Hita 2 (PPK2 por demanda vs PPK1 por demanda), vista /decision.
+  const paresDecision: [orden: number, cuotaEsperada: number][] = [[14, 93.77], [15, 75.08]]
+  for (const [orden, cuotaEsperada] of paresDecision) {
+    const row = escenarios.find(e => e.orden === orden)
+    if (!row) throw new Error(`falta escenario orden ${orden} (par de la decisión Hita 2 en /decision)`)
+    const cfg = scenarioConfigFromJson(row.config)
+    const r = calcularEscenario(cfg, a, prods)
+    const delta = Math.abs(r.cuota.cuotaUSD - cuotaEsperada)
+    if (delta > 0.01) throw new Error(`Esc ${orden}: cuota ${r.cuota.cuotaUSD.toFixed(2)} != ${cuotaEsperada}`)
+  }
+
+  console.log(`CHECK SEED OK: 9 productos, ${escenarios.length} escenarios (incluye el par 14/15 de /decision), cuotas USD idénticas al Excel, admin presente`)
 }
 
 main().finally(() => prisma.$disconnect())

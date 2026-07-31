@@ -5,6 +5,8 @@ import { assumptionsConFactoresGas, calcularEscenario } from '@/lib/engine'
 import type { Assumptions, Producto, ScenarioConfig } from '@/lib/engine'
 import { usd2 } from '@/lib/format'
 
+const factor2 = (v: number) => v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
 export interface EscenarioSensibilidad { id: string; nombre: string; config: ScenarioConfig }
 
 export default function SensibilidadGas({ escenarios, assumptions, productos }: {
@@ -35,12 +37,12 @@ export default function SensibilidadGas({ escenarios, assumptions, productos }: 
   return (
     <section className="rounded border border-zinc-800 p-4">
       <h2 className="mb-1 text-sm font-semibold uppercase text-zinc-500">Sensibilidad al factor de gas</h2>
-      <p className="mb-3 text-xs text-zinc-500">Recalcula las cuotas de los 7 escenarios en tu navegador, sin volver a pedirle nada al servidor.</p>
+      <p className="mb-3 text-xs text-zinc-500">Recalcula las cuotas de {escenarios.length === 1 ? 'este escenario' : `los ${escenarios.length} escenarios`} en tu navegador, sin volver a pedirle nada al servidor.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm">
           <div className="mb-1 flex items-center justify-between text-zinc-400">
             <span>Factor PRM2 (ambas máquinas)</span>
-            <span className="tabular-nums font-medium text-amber-300">×{fPrm2.toFixed(2)}</span>
+            <span className="tabular-nums font-medium text-amber-300">×{factor2(fPrm2)}</span>
           </div>
           <input
             type="range" min={1} max={3} step={0.25} value={fPrm2}
@@ -52,7 +54,7 @@ export default function SensibilidadGas({ escenarios, assumptions, productos }: 
         <label className="text-sm">
           <div className="mb-1 flex items-center justify-between text-zinc-400">
             <span>Factor extra de gas de PPK2</span>
-            <span className="tabular-nums font-medium text-amber-300">×{fPpk2.toFixed(2)}</span>
+            <span className="tabular-nums font-medium text-amber-300">×{factor2(fPpk2)}</span>
           </div>
           <input
             type="range" min={1} max={3.5} step={0.25} value={fPpk2}
@@ -80,7 +82,10 @@ export default function SensibilidadGas({ escenarios, assumptions, productos }: 
           })}
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-zinc-500">El ranking no cambia en todo el rango — verificado.</p>
+      <p className="mt-2 text-xs text-zinc-500">
+        Esc 13 tiene la mejor cuota en casi todo el rango; con gas muy caro (PRM2 ≥ ×2,5 y PPK2 = ×3,5) pasa a liderar
+        Esc 4 (PPK1 a 3 turnos, sin inversión).
+      </p>
     </section>
   )
 }
