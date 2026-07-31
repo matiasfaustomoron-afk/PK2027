@@ -56,6 +56,7 @@ const CAMPOS: { campo: string; get: (a: Assumptions) => number }[] = [
 export function diffAssumptions(a: Assumptions, b: Assumptions): { campo: string; antes: number; despues: number }[] {
   return CAMPOS.flatMap(c => {
     const antes = c.get(a), despues = c.get(b)
-    return Math.abs(antes - despues) > 1e-9 ? [{ campo: c.campo, antes, despues }] : []
+    // 1e-6: absorbe ruido double↔XML del Excel (~4e-9 observado); todo cambio real es ≫ 1e-6
+    return Math.abs(antes - despues) > 1e-6 ? [{ campo: c.campo, antes, despues }] : []
   })
 }
