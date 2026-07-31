@@ -1,3 +1,4 @@
+import 'server-only'
 import { prisma } from '@/lib/db/prisma'
 import { assumptionsFromJson } from '@/lib/db/mappers'
 import type { Assumptions } from '@/lib/engine'

@@ -1,3 +1,4 @@
+import 'server-only'
 import { cookies } from 'next/headers'
 import { verificarSesion, SESSION_COOKIE, type SessionPayload } from './session'
 

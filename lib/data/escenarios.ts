@@ -1,3 +1,4 @@
+import 'server-only'
 import { prisma } from '@/lib/db/prisma'
 import { assumptionsFromJson, productRowToEngine, scenarioConfigFromJson } from '@/lib/db/mappers'
 import { calcularEscenario, type Assumptions, type Producto, type ResultadoEscenario, type ScenarioConfig } from '@/lib/engine'

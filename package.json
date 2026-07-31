@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -12,7 +13,7 @@
     "check:db": "tsx scripts/check-db.ts",
     "seed": "tsx prisma/seed.ts",
     "check:seed": "tsx scripts/check-seed.ts",
-    "check:data": "tsx scripts/check-data.ts"
+    "check:data": "tsx --conditions=react-server scripts/check-data.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",
@@ -24,6 +25,7 @@
     "prisma": "^7.9.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "server-only": "^0.0.1",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
