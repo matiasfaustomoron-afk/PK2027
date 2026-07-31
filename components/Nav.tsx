@@ -11,7 +11,7 @@ export default function Nav({ session }: { session: SessionPayload }) {
           <Link href="/escenarios" className="hover:text-amber-300">Escenarios</Link>
           <Link href="/comparador" className="hover:text-amber-300">Comparador</Link>
           <Link href="/supuestos" className="hover:text-amber-300">Supuestos</Link>
-          <span className="cursor-not-allowed text-zinc-600" title="Llega en el Plan 4">Productos</span>
+          <Link href="/productos" className="hover:text-amber-300">Productos</Link>
         </nav>
         <div className="ml-auto flex items-center gap-3 text-xs text-zinc-400">
           <span>{session.email}</span>
