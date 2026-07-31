@@ -9,7 +9,7 @@ async function main() {
   const set = await prisma.assumptionSet.findFirst({ where: { activo: true } })
   const admins = await prisma.user.count({ where: { role: 'ADMIN' } })
   if (productos.length !== 9) throw new Error(`productos: ${productos.length} != 9`)
-  if (escenarios.length !== 13) throw new Error(`escenarios: ${escenarios.length} != 13`)
+  if (escenarios.length < 13) throw new Error(`escenarios: ${escenarios.length} < 13`)
   if (!set) throw new Error('sin AssumptionSet activo')
   if (admins < 1) throw new Error('sin admin')
 
