@@ -1,5 +1,5 @@
 import type { ResultadoEscenario } from '@/lib/engine'
-import { usd2, miles } from '@/lib/format'
+import { usd2, usd3, miles } from '@/lib/format'
 
 export default function ResultadoPanel({ r, error }: { r: ResultadoEscenario | null; error: string | null }) {
   if (!r) return <div className="rounded border border-red-900 bg-red-950/40 p-4 text-sm text-red-300">No se pudo calcular: {error ?? 'error desconocido'}</div>
@@ -42,8 +42,8 @@ export default function ResultadoPanel({ r, error }: { r: ResultadoEscenario | n
                 <td>{l.maquina}</td>
                 <td className="text-right tabular-nums">{miles(l.cantidadAnual)}</td>
                 <td className="text-right tabular-nums">{miles(l.horasMes)}</td>
-                <td className="text-right tabular-nums">{l.ctUSD.toFixed(3)}</td>
-                <td className="text-right tabular-nums">{l.precioUSD.toFixed(3)}</td>
+                <td className="text-right tabular-nums">{usd3(l.ctUSD)}</td>
+                <td className="text-right tabular-nums">{usd3(l.precioUSD)}</td>
                 <td className={`text-right tabular-nums ${l.margenAnualUSD < 0 ? 'text-red-400' : ''}`}>{miles(l.margenAnualUSD)}</td>
                 <td className="pl-2">
                   <div className="h-1.5 overflow-hidden rounded bg-zinc-800">

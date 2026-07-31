@@ -229,11 +229,15 @@ export default function ImportarExcel(_props: { actual: Assumptions | null }) { 
 export interface HojaLike { [celda: string]: { v?: unknown } | undefined }
 export interface LibroLike { Sheets: Record<string, HojaLike | undefined> }
 export function parseCorregido(wb: LibroLike): Assumptions
-// Mapa de celdas (formato del archivo "hs-cuota-stx-ppk-1-2 CORREGIDO.xlsx"):
-//   MODELO: mod=O27, ggfGas PPK1.PRM1=O30 PPK1.PRM2=P30 PPK2.PRM1=R30 PPK2.PRM2=S30, ee PPK1=O31 PPK2=R31, moiMes=K5, fcoMes=K6, amoMes=K9
+// Mapa de celdas (formato del archivo "hs-cuota-stx-ppk-1-2 CORREGIDO.xlsx"; el archivo fue
+// generado con openpyxl, que descarta los valores cacheados de las fórmulas → solo celdas
+// LITERALES son legibles por SheetJS hasta que Excel lo re-guarde. Por eso se lee base-0,
+// cuyas tasas están pegadas como valores):
+//   base-0: mod=G5 · ggfGas PPK1.PRM1=G6 PPK1.PRM2=H6 PPK2.PRM1=I6 PPK2.PRM2=J6 · ee PPK1=G7 PPK2=I7
+//           moiMes=G10 fcoMes=G11 amoMes=G12 · hc PPK1=B16 PPK2=B18 · rendimiento=D16
+//           hsMes=C16 SI tiene valor numérico (es fórmula =7.5*22; sin cache → default 165, constante del formato)
 //   Escenarios: tc=F1
-//   base-0: hc PPK1=B16, hc PPK2=B18, hsMes=C16, rendimiento=D16
-// Celda faltante o no numérica → Error('Import: <hoja>!<celda> inválida')
+// Celda faltante o no numérica → Error('Import: <hoja>!<celda> inválida') (salvo el default de hsMes)
 export function diffAssumptions(a: Assumptions, b: Assumptions): { campo: string; antes: number; despues: number }[]
 // lista solo los campos con |a-b| > 1e-9, con nombres legibles ('MOD $/h', 'GGF+GAS PPK1/PRM1 $/h', ..., mismos títulos que CAMPOS del editor)
 ```
