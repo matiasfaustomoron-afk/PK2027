@@ -3,11 +3,12 @@ import { getEscenariosList } from '@/lib/data/escenarios'
 import { getSession } from '@/lib/auth/server'
 import { crearEscenario } from './actions'
 import BotonesEscenario from '@/components/BotonesEscenario'
+import { usd2, miles as milesFmt } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 
-const usd = (v: number | null) => v == null ? '—' : `${v.toFixed(2)} USD/h`
-const miles = (v: number | null) => v == null ? '—' : Math.round(v).toLocaleString('es-AR')
+const usd = (v: number | null) => v == null ? '—' : `${usd2(v)} USD/h`
+const miles = (v: number | null) => v == null ? '—' : milesFmt(v)
 
 export default async function EscenariosPage() {
   const [list, session] = await Promise.all([getEscenariosList(), getSession()])

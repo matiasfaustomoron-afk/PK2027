@@ -61,6 +61,7 @@ export async function getEscenariosList(): Promise<EscenarioListItem[]> {
   const { assumptions, productos } = await getContexto()
   const rows = await prisma.scenario.findMany({ orderBy: { orden: 'asc' } })
   return rows.map(r => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- rest-sibling destructuring to drop config/resultado from the list item
     const { config: _c, resultado: _r, ...item } = aItem(r, assumptions, productos)
     return item
   })

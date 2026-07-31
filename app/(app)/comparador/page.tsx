@@ -1,11 +1,9 @@
 import Link from 'next/link'
 import { getEscenariosList, getEscenarioDetalle, type EscenarioDetalle } from '@/lib/data/escenarios'
 import SelectorComparar from '@/components/SelectorComparar'
+import { usd2, miles } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
-
-const usd2 = (v: number) => v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const miles = (v: number) => Math.round(v).toLocaleString('es-AR')
 
 export default async function ComparadorPage({ searchParams }: { searchParams: Promise<{ ids?: string; presentacion?: string }> }) {
   const { ids, presentacion } = await searchParams

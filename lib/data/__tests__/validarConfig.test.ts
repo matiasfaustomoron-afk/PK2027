@@ -24,6 +24,10 @@ describe('validarConfig', () => {
     const c = clon(); delete c.maquinas.PPK1.turnos
     expect(validarConfig(c, CAT).some(e => e.includes('turnos'))).toBe(true)
   })
+  it('turnos negativos', () => {
+    const c = clon(); c.maquinas.PPK1.turnos = -1
+    expect(validarConfig(c, CAT).some(e => e.includes('turnos'))).toBe(true)
+  })
   it('estructura negativa', () => {
     const c = clon(); c.estructura.fco = -0.1
     expect(validarConfig(c, CAT).some(e => e.includes('negativos'))).toBe(true)

@@ -1,7 +1,5 @@
 import type { ResultadoEscenario } from '@/lib/engine'
-
-const usd2 = (v: number) => v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const miles = (v: number) => Math.round(v).toLocaleString('es-AR')
+import { usd2, miles } from '@/lib/format'
 
 export default function ResultadoPanel({ r, error }: { r: ResultadoEscenario | null; error: string | null }) {
   if (!r) return <div className="rounded border border-red-900 bg-red-950/40 p-4 text-sm text-red-300">No se pudo calcular: {error ?? 'error desconocido'}</div>
