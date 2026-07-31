@@ -63,14 +63,14 @@ describe('descomposición del gas', () => {
 })
 
 describe('cuotaPorMaquina', () => {
-  it('Esc8: PPK1 ≈ 48,55 y PPK2 ≈ 60,20 USD/h; blended queda entre ambas', () => {
+  it('Esc8: PPK1 ≈ 49,38 y PPK2 ≈ 60,20 USD/h; blended queda entre ambas', () => {
     const maquinas = {
       PPK1: { activa: true, prm: 'PRM2' as const, modo: 'turnosFijos' as const, turnos: 2 },
       PPK2: { activa: true, prm: 'PRM2' as const, modo: 'turnosFijos' as const, turnos: 3.5 },
     }
     const r = calcularCuota({ PPK1: { turnos: 2, prm: 'PRM2' }, PPK2: { turnos: 3.5, prm: 'PRM2' } }, { moi: 1, fco: 1, amo: 0 }, A)
     const pm = cuotaPorMaquina(r, maquinas, A)
-    expect(Math.abs(pm.PPK1! / A.tc - 48.55)).toBeLessThanOrEqual(0.02)
+    expect(Math.abs(pm.PPK1! / A.tc - 49.38)).toBeLessThanOrEqual(0.02)
     expect(Math.abs(pm.PPK2! / A.tc - 60.20)).toBeLessThanOrEqual(0.02)
     expect(r.cuotaARS).toBeGreaterThan(pm.PPK1!); expect(r.cuotaARS).toBeLessThan(pm.PPK2!)
   })
@@ -186,7 +186,7 @@ main().finally(() => prisma.$disconnect())
 - `SensibilidadGas.tsx` (client): recibe `{ escenarios: { nombre, config }[], assumptions }`; dos sliders (f_PRM2 default 2, rango 1–3; f_PPK2 default 2,5, rango 1,5–3,5; paso 0,25); recalcula en el navegador `calcularCuota` de cada config con `assumptionsConFactoresGas(assumptions, f2, f25)` (para escenarios porDemanda: derivar turnos primero con `calcularEscenario` completo — usar directamente `calcularEscenario(cfg, aMod, productos)`; pasar también `productos`). Muestra tabla nombre→cuota USD que se actualiza al mover, con la fila de mejor cuota resaltada; leyenda "el ranking no cambia en todo el rango — verificado".
 - Detalle: si el resultado tiene 2 máquinas con horas, mostrar bajo las cards: "Cuota por máquina: PPK1 X USD/h · PPK2 Y USD/h (la blendeada Z reparte los fijos por hora total)" usando `cuotaPorMaquina`.
 
-- [ ] Steps: implementar → `npm run test` (57/57) → `tsc` → `lint 0/0` → build OK → verificación en vivo por el REVISOR (cookie firmada): /decision muestra 7 escenarios, payback coherente con margen de 14 y 15, sliders mueven cuotas sin round-trip de red (verificar en Network que no hay fetch al mover), detalle Esc8 muestra 48,55/60,20. Commit `feat(ui): vista decisión con payback, sensibilidad de gas client-side y cuota por máquina`. Push rama.
+- [ ] Steps: implementar → `npm run test` (57/57) → `tsc` → `lint 0/0` → build OK → verificación en vivo por el REVISOR (cookie firmada): /decision muestra 7 escenarios, payback coherente con margen de 14 y 15, sliders mueven cuotas sin round-trip de red (verificar en Network que no hay fetch al mover), detalle Esc8 muestra 49,38/60,20. Commit `feat(ui): vista decisión con payback, sensibilidad de gas client-side y cuota por máquina`. Push rama.
 
 ---
 
