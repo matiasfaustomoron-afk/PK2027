@@ -9,18 +9,29 @@ function celda(wb: LibroLike, hoja: string, ref: string): number {
   return v
 }
 
+// El archivo "CORREGIDO" se genera con openpyxl, que no recalcula ni cachea el
+// resultado de fórmulas (solo persiste valores literales). base-0!C16 (HS/MES) suele
+// ser una fórmula (=7.5*22) sin `v` cacheado. No es un error de import: si no hay
+// número, usamos 165 (7,5 h × 22 días), el valor histórico del turno estándar.
+const HS_MES_DEFAULT = 165
+
+function celdaHsMes(wb: LibroLike): number {
+  const v = wb.Sheets['base-0']?.['C16']?.v
+  return typeof v === 'number' && Number.isFinite(v) ? v : HS_MES_DEFAULT
+}
+
 export function parseCorregido(wb: LibroLike): Assumptions {
   return {
-    mod: celda(wb, 'MODELO', 'O27'),
+    mod: celda(wb, 'base-0', 'G5'),
     ggfGas: {
-      PPK1: { PRM1: celda(wb, 'MODELO', 'O30'), PRM2: celda(wb, 'MODELO', 'P30') },
-      PPK2: { PRM1: celda(wb, 'MODELO', 'R30'), PRM2: celda(wb, 'MODELO', 'S30') },
+      PPK1: { PRM1: celda(wb, 'base-0', 'G6'), PRM2: celda(wb, 'base-0', 'H6') },
+      PPK2: { PRM1: celda(wb, 'base-0', 'I6'), PRM2: celda(wb, 'base-0', 'J6') },
     },
-    ee: { PPK1: celda(wb, 'MODELO', 'O31'), PPK2: celda(wb, 'MODELO', 'R31') },
-    moiMes: celda(wb, 'MODELO', 'K5'), fcoMes: celda(wb, 'MODELO', 'K6'), amoMes: celda(wb, 'MODELO', 'K9'),
+    ee: { PPK1: celda(wb, 'base-0', 'G7'), PPK2: celda(wb, 'base-0', 'I7') },
+    moiMes: celda(wb, 'base-0', 'G10'), fcoMes: celda(wb, 'base-0', 'G11'), amoMes: celda(wb, 'base-0', 'G12'),
     tc: celda(wb, 'Escenarios', 'F1'),
     hc: { PPK1: celda(wb, 'base-0', 'B16'), PPK2: celda(wb, 'base-0', 'B18') },
-    hsMes: celda(wb, 'base-0', 'C16'), rendimiento: celda(wb, 'base-0', 'D16'),
+    hsMes: celdaHsMes(wb), rendimiento: celda(wb, 'base-0', 'D16'),
   }
 }
 

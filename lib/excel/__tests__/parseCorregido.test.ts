@@ -6,14 +6,16 @@ function libroSeed() {
   const A = SEED_ASSUMPTIONS
   return {
     Sheets: {
-      MODELO: {
-        O27: { v: A.mod }, O30: { v: A.ggfGas.PPK1.PRM1 }, P30: { v: A.ggfGas.PPK1.PRM2 },
-        R30: { v: A.ggfGas.PPK2.PRM1 }, S30: { v: A.ggfGas.PPK2.PRM2 },
-        O31: { v: A.ee.PPK1 }, R31: { v: A.ee.PPK2 },
-        K5: { v: A.moiMes }, K6: { v: A.fcoMes }, K9: { v: A.amoMes },
+      'base-0': {
+        G5: { v: A.mod },
+        G6: { v: A.ggfGas.PPK1.PRM1 }, H6: { v: A.ggfGas.PPK1.PRM2 },
+        I6: { v: A.ggfGas.PPK2.PRM1 }, J6: { v: A.ggfGas.PPK2.PRM2 },
+        G7: { v: A.ee.PPK1 }, I7: { v: A.ee.PPK2 },
+        G10: { v: A.moiMes }, G11: { v: A.fcoMes }, G12: { v: A.amoMes },
+        B16: { v: A.hc.PPK1 }, B18: { v: A.hc.PPK2 },
+        C16: { v: A.hsMes }, D16: { v: A.rendimiento },
       },
       Escenarios: { F1: { v: A.tc } },
-      'base-0': { B16: { v: A.hc.PPK1 }, B18: { v: A.hc.PPK2 }, C16: { v: A.hsMes }, D16: { v: A.rendimiento } },
     },
   }
 }
@@ -23,12 +25,17 @@ describe('parseCorregido', () => {
     expect(parseCorregido(libroSeed())).toEqual(SEED_ASSUMPTIONS)
   })
   it('celda faltante → error con hoja y celda', () => {
-    const wb = libroSeed(); delete (wb.Sheets.MODELO as Record<string, unknown>).K5
-    expect(() => parseCorregido(wb)).toThrow('MODELO!K5')
+    const wb = libroSeed(); delete (wb.Sheets['base-0'] as Record<string, unknown>).G5
+    expect(() => parseCorregido(wb)).toThrow('base-0!G5')
   })
   it('no numérica → error', () => {
     const wb = libroSeed(); (wb.Sheets.Escenarios as Record<string, { v: unknown }>).F1 = { v: 'mil quinientos' }
     expect(() => parseCorregido(wb)).toThrow('Escenarios!F1')
+  })
+  it('hsMes sin cache de fórmula (base-0!C16 ausente) → usa default 165, sin error', () => {
+    const wb = libroSeed(); delete (wb.Sheets['base-0'] as Record<string, unknown>).C16
+    const a = parseCorregido(wb)
+    expect(a.hsMes).toBe(165)
   })
 })
 
