@@ -10,7 +10,7 @@ export default function Nav({ session }: { session: SessionPayload }) {
         <nav className="flex gap-4 text-sm">
           <Link href="/escenarios" className="hover:text-amber-300">Escenarios</Link>
           <Link href="/comparador" className="hover:text-amber-300">Comparador</Link>
-          <span className="cursor-not-allowed text-zinc-600" title="Llega en el Plan 4">Supuestos</span>
+          <Link href="/supuestos" className="hover:text-amber-300">Supuestos</Link>
           <span className="cursor-not-allowed text-zinc-600" title="Llega en el Plan 4">Productos</span>
         </nav>
         <div className="ml-auto flex items-center gap-3 text-xs text-zinc-400">
