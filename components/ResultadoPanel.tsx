@@ -1,9 +1,16 @@
-import type { ResultadoEscenario } from '@/lib/engine'
+import type { Assumptions, ResultadoEscenario, ScenarioConfig } from '@/lib/engine'
+import { cuotaPorMaquina } from '@/lib/engine'
 import { usd2, usd3, miles } from '@/lib/format'
 
-export default function ResultadoPanel({ r, error }: { r: ResultadoEscenario | null; error: string | null }) {
+export default function ResultadoPanel({ r, error, config, assumptions }: {
+  r: ResultadoEscenario | null; error: string | null
+  config?: ScenarioConfig; assumptions?: Assumptions
+}) {
   if (!r) return <div className="rounded border border-red-900 bg-red-950/40 p-4 text-sm text-red-300">No se pudo calcular: {error ?? 'error desconocido'}</div>
   const margenMax = Math.max(1, ...r.lineas.map(l => Math.abs(l.margenAnualUSD)))
+  const dosMaquinas = config && assumptions && r.cuota.hhpp.PPK1 > 0 && r.cuota.hhpp.PPK2 > 0
+    ? cuotaPorMaquina(r.cuota, config.maquinas, assumptions)
+    : null
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -12,6 +19,12 @@ export default function ResultadoPanel({ r, error }: { r: ResultadoEscenario | n
         <Card titulo="HHPP/mes" valor={miles(r.cuota.hhppTotal)} />
         <Card titulo="Margen anual USD" valor={miles(r.margenTotalAnualUSD)} negativo={r.margenTotalAnualUSD < 0} />
       </div>
+      {dosMaquinas && dosMaquinas.PPK1 != null && dosMaquinas.PPK2 != null && assumptions && (
+        <p className="rounded border border-zinc-800 bg-zinc-900/40 p-3 text-xs text-zinc-400">
+          Cuota por máquina: PPK1 {usd2(dosMaquinas.PPK1 / assumptions.tc)} USD/h · PPK2 {usd2(dosMaquinas.PPK2 / assumptions.tc)} USD/h
+          {' '}(la blendeada {usd2(r.cuota.cuotaUSD)} reparte los fijos por hora total).
+        </p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         {(['PPK1', 'PPK2'] as const).map(m => {
           const o = r.ocupacion[m]

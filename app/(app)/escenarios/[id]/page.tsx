@@ -19,7 +19,7 @@ export default async function DetallePage({ params }: { params: Promise<{ id: st
         <h1 className="text-xl font-semibold">{det.nombre}</h1>
         <p className="text-sm text-zinc-500">{det.descripcion}</p>
       </div>
-      <ResultadoPanel r={det.resultado} error={det.error} />
+      <ResultadoPanel r={det.resultado} error={det.error} config={det.config} assumptions={det.assumptions} />
       {esAdmin && <EditorEscenario id={det.id} nombre={det.nombre} descripcion={det.descripcion} config={det.config} productos={det.productos} />}
     </div>
   )

@@ -15,7 +15,18 @@ export interface EscenarioDetalle extends EscenarioListItem {
   config: ScenarioConfig
   resultado: ResultadoEscenario | null
   productos: Producto[]
+  assumptions: Assumptions
   tc: number
+}
+
+export interface EscenarioDecisionItem extends EscenarioListItem {
+  config: ScenarioConfig | null
+}
+
+export interface EscenariosDecisionData {
+  assumptions: Assumptions
+  productos: Producto[]
+  items: EscenarioDecisionItem[]
 }
 
 export async function getContexto(): Promise<{ assumptions: Assumptions; productos: Producto[]; assumptionSetId: string }> {
@@ -74,5 +85,16 @@ export async function getEscenarioDetalle(id: string): Promise<EscenarioDetalle 
   if (!row) return null
   const item = aItem(row, assumptions, productos)
   if (!item.config) return null
-  return { ...item, config: item.config, resultado: item.resultado, productos, tc: assumptions.tc }
+  return { ...item, config: item.config, resultado: item.resultado, productos, assumptions, tc: assumptions.tc }
+}
+
+export async function getEscenariosParaDecision(ordenes: number[]): Promise<EscenariosDecisionData> {
+  const { assumptions, productos } = await getContexto()
+  const rows = await prisma.scenario.findMany({ where: { orden: { in: ordenes } }, orderBy: { orden: 'asc' } })
+  const items: EscenarioDecisionItem[] = rows.map(r => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- rest-sibling destructuring to drop resultado from the item
+    const { resultado: _r, ...item } = aItem(r, assumptions, productos)
+    return item
+  })
+  return { assumptions, productos, items }
 }

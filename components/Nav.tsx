@@ -8,6 +8,7 @@ export default function Nav({ session }: { session: SessionPayload }) {
       <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
         <span className="font-semibold tracking-wide text-amber-400">PULPAK</span>
         <nav className="flex gap-4 text-sm">
+          <Link href="/decision" className="hover:text-amber-300">Decisión</Link>
           <Link href="/escenarios" className="hover:text-amber-300">Escenarios</Link>
           <Link href="/comparador" className="hover:text-amber-300">Comparador</Link>
           <Link href="/supuestos" className="hover:text-amber-300">Supuestos</Link>
