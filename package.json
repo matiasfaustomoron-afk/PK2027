@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "check:db": "tsx scripts/check-db.ts",
     "seed": "tsx prisma/seed.ts",
+    "seed:decision": "tsx scripts/seed-decision.ts",
     "check:seed": "tsx scripts/check-seed.ts",
     "check:data": "tsx --conditions=react-server scripts/check-data.ts"
   },
